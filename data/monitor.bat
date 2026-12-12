@@ -17,8 +17,15 @@ if %alert_on%==1 (
     set alert_on_text=ALERT OFF
 )
 
-%wget% -q -O %response_path% https://api.alerts.in.ua/v1/iot/active_air_raid_alerts/%region%.json?token=%token%
-set /p response=<%response_path%
+%wget% -q --timeout=10 --tries=1 -O %response_path% https://api.alerts.in.ua/v1/iot/active_air_raid_alerts/%region%.json?token=%token%
+if %errorlevel%==0 (
+    if exist %response_path% set /p response=<%response_path%
+) else (
+    echo [%date% %time%] = = = ! ! ! ERROR ! ! ! = = = >> %~dp0_log_monitor.txt
+    echo [%date% %time%] = = = ! ! ! ERROR ! ! ! = = =
+    timeout /t 15 >nul 2>&1
+    goto loop
+)
 
 if %response%=="A" (
     if %status%==0 (
