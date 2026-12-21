@@ -17,7 +17,7 @@ if %alert_on%==1 (
     set alert_on_text=ALERT OFF
 )
 
-%wget% -q --timeout=10 --tries=1 -O %response_path% https://api.alerts.in.ua/v1/iot/active_air_raid_alerts/%region%.json?token=%token%
+%wget% -q --timeout=10 --tries=1 -O %response_path% https://api.alerts.in.ua/v2/iot/active_air_raid_alerts/%region%.json?token=%token%
 if %errorlevel%==0 (
     if exist %response_path% set /p response=<%response_path%
 ) else (
@@ -27,21 +27,50 @@ if %errorlevel%==0 (
     goto loop
 )
 
-if %response%=="A" (
+if %response%=="R" (
     if %status%==0 (
-        echo [%date% %time%] ALARM SIGNAL RECEIVED - %alert_on_text% >> %~dp0_log.txt
+        echo [%date% %time%] RED AIR ALARM - %alert_on_text% >> %~dp0_log.txt
         set status=1
         color 4
         if %alert_on%==1 (
-            start "" /min %tg% AIR_ALARM_ALERT_ON
+            start "" /min %tg% RED_AIR_ALARM_ALERT_ON
             call %~dp0dl_rep.bat 99.mp3 1 5 1 1
         ) else (
-            start "" /min %tg% AIR_ALARM_ALERT_OFF
+            start "" /min %tg% RED_AIR_ALARM_ALERT_OFF
             call %~dp0mute.bat
         )
     )
-    echo [%date% %time%] - AIR ALARM - %alert_on_text%
-) else (
+    echo [%date% %time%] - RED AIR ALARM - %alert_on_text%
+)
+
+if %response%=="Y" (
+    if %status%==0 (
+        echo [%date% %time%] YELLOW AIR ALARM - %alert_on_text% >> %~dp0_log.txt
+        set status=1
+        color 6
+        if %alert_on%==1 (
+            start "" /min %tg% YELLOW_AIR_ALARM_ALERT_ON
+            call %~dp0dl_rep.bat 99.mp3 1 2 1 1
+        ) else (
+            start "" /min %tg% YELLOW_AIR_ALARM_ALERT_OFF
+            call %~dp0mute.bat
+        )
+    )
+    echo [%date% %time%] - YELLOW AIR ALARM - %alert_on_text%
+)
+
+if %response%=="P" (
+    if %status%==0 (
+        start "" /min %tg% PART_AIR_ALARM
+        echo [%date% %time%] PART AIR ALARM >> %~dp0_log.txt
+        set status=1
+        color 6
+        call %~dp0mute.bat 
+    )
+    echo [%date% %time%] - PART AIR ALARM - %alert_on_text%
+)
+
+if %response%=="N" (
     if %status%==1 (
         start "" /min %tg% CLEAR
         echo [%date% %time%] CLEAR SIGNAL RECEIVED - %alert_on_text% >> %~dp0_log.txt
