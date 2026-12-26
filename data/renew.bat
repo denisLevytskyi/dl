@@ -11,7 +11,7 @@ set cursor_block_path=%~dp0var_cursor_block.txt
 set svv=%~dp0SVV\SVV.exe
 set tg=%~dp0tg.bat
 
-if %response%=="A" (
+if %response% neq "N" (
     start "" /min %tg% RENEW_DECLINE
 
     echo [%date% %time%] RENEW DECLINE >> %~dp0_log.txt
