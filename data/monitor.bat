@@ -21,6 +21,7 @@ if %alert_on%==1 (
 if %errorlevel%==0 (
     if exist %response_path% set /p response=<%response_path%
 ) else (
+    echo [%date% %time%] MONITOR ERROR >> %~dp0_log.txt
     echo [%date% %time%] = = = ! ! ! ERROR ! ! ! = = = >> %~dp0_log_monitor.txt
     echo [%date% %time%] = = = ! ! ! ERROR ! ! ! = = =
     timeout /t 15 >nul 2>&1
@@ -50,7 +51,7 @@ if %response%=="Y" (
         color 6
         if %alert_on%==1 (
             start "" /min %tg% YELLOW_AIR_ALARM_ALERT_ON
-            call %~dp0dl_rep.bat 99.mp3 1 2 1 1
+            call %~dp0dl_rep.bat 99.mp3 1 3 1 1
         ) else (
             start "" /min %tg% YELLOW_AIR_ALARM_ALERT_OFF
             call %~dp0mute.bat
@@ -61,11 +62,15 @@ if %response%=="Y" (
 
 if %response%=="P" (
     if %status%==0 (
-        start "" /min %tg% PART_AIR_ALARM
-        echo [%date% %time%] PART AIR ALARM >> %~dp0_log.txt
+        echo [%date% %time%] PART AIR ALARM - %alert_on_text% >> %~dp0_log.txt
         set status=1
         color 6
-        call %~dp0mute.bat 
+        if %alert_on%==1 (
+            start "" /min %tg% PART_AIR_ALARM_ALERT_ON
+            call %~dp0mute.bat
+        ) else (
+            start "" /min %tg% PART_AIR_ALARM_ALERT_OFF
+        )
     )
     echo [%date% %time%] - PART AIR ALARM - %alert_on_text%
 )
